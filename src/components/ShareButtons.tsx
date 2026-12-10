@@ -32,9 +32,11 @@ function Tooltip({ children }: { children: ReactNode }) {
   return (
     <span
       aria-hidden="true"
-      className={`${labelClassName} pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100`}
+      className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-red-light px-2.5 py-1.5 font-helvetica text-xs font-medium leading-none text-red-dark opacity-0 transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
     >
       {children}
+      {/* Arrow pointing down at the icon */}
+      <span className="absolute left-1/2 top-full -translate-x-1/2 border-x-4 border-t-4 border-x-transparent border-t-red-light" />
     </span>
   );
 }
