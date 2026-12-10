@@ -42,6 +42,20 @@ test("share: the phone button opens the share menu with the post", async ({
   );
 });
 
+test("share: copies the link if the share menu fails", async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, "phone only");
+  await page.evaluate(() => {
+    navigator.share = async () => {
+      throw new DOMException("blocked", "NotAllowedError");
+    };
+    navigator.clipboard.writeText = async () => {};
+  });
+
+  await page.getByRole("button", { name: "Delen", exact: true }).click();
+
+  await expect(page.getByRole("status")).toHaveText("Link gekopieerd");
+});
+
 test("share: channel links carry the post URL", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 768, "desktop only");
 
@@ -72,7 +86,11 @@ test("share: copy link confirms to the reader", async ({ page }) => {
     navigator.clipboard.writeText = async () => {};
   });
 
-  await page.getByRole("button", { name: "Kopieer link" }).click();
+  const button = page.getByRole("button", { name: "Kopieer link" });
+  await button.click();
+  // Move away, so the tooltip is only up because the link was copied.
+  await page.mouse.move(0, 0);
 
-  await expect(page.getByText("Link gekopieerd")).toBeVisible();
+  await expect(button.getByText("Link gekopieerd")).toHaveCSS("opacity", "1");
+  await expect(page.getByRole("status")).toHaveText("Link gekopieerd");
 });

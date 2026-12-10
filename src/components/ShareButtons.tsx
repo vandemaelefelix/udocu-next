@@ -23,16 +23,13 @@ interface ShareButtonsProps {
 const buttonClassName =
   "group relative flex h-9 w-9 cursor-pointer items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current";
 
-const labelClassName =
-  "font-helvetica text-xs font-medium uppercase tracking-widest";
-
-/** Names an icon button on hover and keyboard focus. Hidden from screen
-    readers, which already get the button's aria-label. */
-function Tooltip({ children }: { children: ReactNode }) {
+/** Names an icon button on hover and keyboard focus, or stays up while `open`.
+    Hidden from screen readers, which already get the button's aria-label. */
+function Tooltip({ children, open }: { children: ReactNode; open?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-red-light px-2.5 py-1.5 font-helvetica text-xs font-medium leading-none text-red-dark opacity-0 transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+      className={`pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-red-light px-2.5 py-1.5 font-helvetica text-xs font-medium leading-none text-red-dark transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 ${open ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}
     >
       {children}
       {/* Arrow pointing down at the icon */}
@@ -75,8 +72,10 @@ export default function ShareButtons({
     if (!navigator.share) return copyLink();
     try {
       await navigator.share({ url, title });
-    } catch {
-      // The reader closed the share menu without sharing.
+    } catch (error) {
+      // AbortError means the reader closed the share menu. Anything else means
+      // the menu failed, so copy the link rather than doing nothing.
+      if ((error as Error).name !== "AbortError") await copyLink();
       return;
     }
     track("native");
@@ -110,7 +109,7 @@ export default function ShareButtons({
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="flex items-center">
       {/* Phones: one button that opens the system share menu */}
       <button
         type="button"
@@ -119,7 +118,8 @@ export default function ShareButtons({
         className="flex h-11 cursor-pointer items-center gap-2 font-helvetica text-[16px] font-medium uppercase leading-5 tracking-widest transition-opacity hover:opacity-70 focus-visible:opacity-70 focus-visible:outline-none md:hidden"
       >
         <ShareIcon className="h-5 w-5" />
-        {t("share")}
+        {/* Browsers without a share menu copy the link instead */}
+        {copied ? t("copied") : t("share")}
       </button>
 
       {/* Larger screens: one button per channel. The negative margin lines the
@@ -146,11 +146,14 @@ export default function ShareButtons({
           className={buttonClassName}
         >
           <LinkIcon className="h-5 w-5" />
-          <Tooltip>{t("copyLink")}</Tooltip>
+          <Tooltip open={copied}>
+            {copied ? t("copied") : t("copyLink")}
+          </Tooltip>
         </button>
       </div>
 
-      <span role="status" className={labelClassName}>
+      {/* Announces the copy to screen readers */}
+      <span role="status" className="sr-only">
         {copied ? t("copied") : ""}
       </span>
     </div>
