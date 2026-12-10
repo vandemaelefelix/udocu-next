@@ -115,7 +115,8 @@ export default function ShareButtons({
       <button
         type="button"
         onClick={shareNative}
-        className={`${labelClassName} flex h-12 cursor-pointer items-center gap-3 rounded-full border border-current px-7 transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current md:hidden`}
+        // Same type as the site's other text buttons, such as "Terug".
+        className="flex h-11 cursor-pointer items-center gap-2 font-helvetica text-[16px] font-medium uppercase leading-5 tracking-widest transition-opacity hover:opacity-70 focus-visible:opacity-70 focus-visible:outline-none md:hidden"
       >
         <ShareIcon className="h-5 w-5" />
         {t("share")}
