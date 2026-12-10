@@ -96,8 +96,19 @@ export default function ShareButtons({
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {/* Negative margin lines the first icon up with the text above */}
-      <div className="-ml-2 flex items-center gap-2">
+      {/* Phones: one button that opens the system share menu */}
+      <button
+        type="button"
+        onClick={shareNative}
+        className={`${labelClassName} flex h-12 cursor-pointer items-center gap-3 rounded-full border border-current px-7 transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current md:hidden`}
+      >
+        <ShareIcon className="h-5 w-5" />
+        {t("share")}
+      </button>
+
+      {/* Larger screens: one button per channel. The negative margin lines the
+          first icon up with the text above. */}
+      <div className="-ml-2 hidden items-center gap-2 md:flex">
         {links.map(({ channel, label, href, icon }) => (
           <a
             key={channel}
@@ -111,21 +122,11 @@ export default function ShareButtons({
             {icon}
           </a>
         ))}
-        {/* Phones: the system share menu, for every other app */}
-        <button
-          type="button"
-          onClick={shareNative}
-          aria-label={t("share")}
-          className={`${buttonClassName} md:hidden`}
-        >
-          <ShareIcon className="h-5 w-5" />
-        </button>
-        {/* Larger screens: copy link */}
         <button
           type="button"
           onClick={copyLink}
           aria-label={t("copyLink")}
-          className={`${buttonClassName} max-md:hidden`}
+          className={buttonClassName}
         >
           <LinkIcon className="h-5 w-5" />
         </button>
