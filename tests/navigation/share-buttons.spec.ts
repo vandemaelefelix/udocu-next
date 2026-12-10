@@ -1,6 +1,6 @@
 /**
- * Share buttons on blog posts: one system share button on phones, one button
- * per channel on larger screens.
+ * Share buttons on blog posts: one button per channel, followed by the system
+ * share menu on phones or "copy link" on larger screens.
  *
  * Requires a running dev/preview server (BASE_URL env or http://localhost:3000).
  */
@@ -14,22 +14,22 @@ test.beforeEach(async ({ page }) => {
   await page.waitForSelector("#main-content", { timeout: 15000 });
 });
 
-test("share: shows the controls that fit the screen size", async ({ page }) => {
+test("share: shows the last button that fits the screen size", async ({
+  page,
+}) => {
   const isPhone = page.viewportSize()!.width < 768;
   const native = page.getByRole("button", { name: "Deel", exact: true });
-  const linkedin = page.getByRole("link", { name: "Deel op LinkedIn" });
+  const copy = page.getByRole("button", { name: "Kopieer link" });
 
   await expect(native).toBeVisible({ visible: isPhone });
-  await expect(linkedin).toBeVisible({ visible: !isPhone });
+  await expect(copy).toBeVisible({ visible: !isPhone });
 });
 
 test("share: channel links carry the post URL", async ({ page }) => {
-  test.skip(page.viewportSize()!.width < 768, "desktop only");
-
   for (const platform of ["LinkedIn", "Facebook", "WhatsApp"]) {
-    await expect(
-      page.getByRole("link", { name: `Deel op ${platform}` }),
-    ).toHaveAttribute(
+    const link = page.getByRole("link", { name: `Deel op ${platform}` });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute(
       "href",
       /%2Fblog%2Fik-wil-de-werkelijkheid-voor-je-vatten$/,
     );
