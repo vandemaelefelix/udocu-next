@@ -25,6 +25,8 @@ interface DetailPageProps {
   mediaAspect?: "video" | "natural";
   date?: string;
   title: ReactNode;
+  /** Optional controls (e.g. share buttons) shown between the title and body */
+  actions?: ReactNode;
   children: ReactNode;
   /** Mobile overlay background, forwarded to DetailNav. Defaults to red-dark. */
   overlayBgColor?: string;
@@ -45,6 +47,7 @@ export default async function DetailPage({
   mediaAspect = "video",
   date,
   title,
+  actions,
   children,
   overlayBgColor,
   overlayTextColor,
@@ -115,6 +118,8 @@ export default async function DetailPage({
         <h1 className="mb-8 font-serif text-[40px] font-semibold leading-[1] tracking-normal md:text-[72px] md:leading-[72px]">
           {title}
         </h1>
+
+        {actions && <div className="mb-8">{actions}</div>}
 
         <div className="space-y-6 font-serif text-[16px] font-normal leading-6 md:text-[18px] md:leading-7">
           {children}
