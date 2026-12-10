@@ -21,10 +21,23 @@ interface ShareButtonsProps {
 }
 
 const buttonClassName =
-  "flex h-9 w-9 cursor-pointer items-center justify-center rounded transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current";
+  "group relative flex h-9 w-9 cursor-pointer items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current";
 
 const labelClassName =
   "font-helvetica text-xs font-medium uppercase tracking-widest";
+
+/** Names an icon button on hover and keyboard focus. Hidden from screen
+    readers, which already get the button's aria-label. */
+function Tooltip({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`${labelClassName} pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100`}
+    >
+      {children}
+    </span>
+  );
+}
 
 export default function ShareButtons({
   url,
@@ -120,6 +133,7 @@ export default function ShareButtons({
             onClick={() => track(channel)}
           >
             {icon}
+            <Tooltip>{label}</Tooltip>
           </a>
         ))}
         <button
@@ -129,6 +143,7 @@ export default function ShareButtons({
           className={buttonClassName}
         >
           <LinkIcon className="h-5 w-5" />
+          <Tooltip>{t("copyLink")}</Tooltip>
         </button>
       </div>
 

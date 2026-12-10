@@ -55,6 +55,16 @@ test("share: channel links carry the post URL", async ({ page }) => {
   }
 });
 
+test("share: hovering an icon shows its name", async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 768, "desktop only");
+  const link = page.getByRole("link", { name: "Deel op LinkedIn" });
+  const tooltip = link.getByText("LinkedIn");
+
+  await expect(tooltip).toHaveCSS("opacity", "0");
+  await link.hover();
+  await expect(tooltip).toHaveCSS("opacity", "1");
+});
+
 test("share: copy link confirms to the reader", async ({ page }) => {
   test.skip(page.viewportSize()!.width < 768, "desktop only");
   // Stubbed: clipboard permissions differ per browser engine.
