@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { usePostHog } from "posthog-js/react";
+import {
+  FacebookIcon,
+  LinkedInIcon,
+  LinkIcon,
+  ShareIcon,
+  WhatsAppIcon,
+} from "@/components/SocialIcons";
+
+interface ShareButtonsProps {
+  /** Absolute URL of the page being shared */
+  url: string;
+  title: string;
+  /** PostHog event captured on each share, with the channel added to it */
+  event: string;
+  eventProperties?: Record<string, string>;
+}
+
+const buttonClassName =
+  "flex h-9 w-9 cursor-pointer items-center justify-center rounded transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current";
+
+const labelClassName =
+  "font-helvetica text-xs font-medium uppercase tracking-widest";
+
+export default function ShareButtons({
+  url,
+  title,
+  event,
+  eventProperties,
+}: ShareButtonsProps) {
+  const t = useTranslations("share");
+  const posthog = usePostHog();
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(timeout);
+  }, [copied]);
+
+  const track = (channel: string) =>
+    posthog.capture(event, { ...eventProperties, channel });
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Clipboard access was refused: don't claim the link was copied.
+      return;
+    }
+    setCopied(true);
+    track("copy");
+  };
+
+  const shareNative = async () => {
+    if (!navigator.share) return copyLink();
+    try {
+      await navigator.share({ url, title });
+    } catch {
+      // The reader closed the share menu without sharing.
+      return;
+    }
+    track("native");
+  };
+
+  const encodedUrl = encodeURIComponent(url);
+  const links: {
+    channel: string;
+    label: string;
+    href: string;
+    icon: ReactNode;
+  }[] = [
+    {
+      channel: "linkedin",
+      label: "LinkedIn",
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+      icon: <LinkedInIcon className="h-5 w-5" />,
+    },
+    {
+      channel: "facebook",
+      label: "Facebook",
+      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      icon: <FacebookIcon className="h-5 w-5" />,
+    },
+    {
+      channel: "whatsapp",
+      label: "WhatsApp",
+      href: `https://wa.me/?text=${encodedUrl}`,
+      icon: <WhatsAppIcon className="h-5 w-5" />,
+    },
+  ];
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {/* Phones: one button that opens the system share menu */}
+      <button
+        type="button"
+        onClick={shareNative}
+        className={`${labelClassName} flex cursor-pointer items-center gap-2 rounded border border-current px-4 py-2 transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current md:hidden`}
+      >
+        <ShareIcon className="h-4 w-4" />
+        {t("share")}
+      </button>
+
+      {/* Larger screens: one button per channel */}
+      <div className="hidden items-center gap-2 md:flex">
+        <span className={`${labelClassName} mr-2`}>{t("share")}</span>
+        {links.map(({ channel, label, href, icon }) => (
+          <a
+            key={channel}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("shareOn", { platform: label })}
+            className={buttonClassName}
+            onClick={() => track(channel)}
+          >
+            {icon}
+          </a>
+        ))}
+        <button
+          type="button"
+          onClick={copyLink}
+          aria-label={t("copyLink")}
+          className={buttonClassName}
+        >
+          <LinkIcon className="h-5 w-5" />
+        </button>
+      </div>
+
+      <span role="status" className={labelClassName}>
+        {copied ? t("copied") : ""}
+      </span>
+    </div>
+  );
+}

@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { routing } from "@/i18n/routing";
 import { garamond, helveticaNeue, posterman } from "../fonts";
-import { SITE_URL } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
 import { contactInfo } from "@/config/contact";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import ScrollRestoration from "@/components/ScrollRestoration";
@@ -59,7 +59,7 @@ export async function generateMetadata({
       siteName: t("title"),
       locale: "nl_BE",
       type: "website",
-      images: [`${SITE_URL}/videos/hero-poster.webp`],
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: { card: "summary_large_image" },
     other: {

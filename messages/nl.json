@@ -1,4 +1,10 @@
 {
+  "share": {
+    "share": "Deel",
+    "shareOn": "Deel op {platform}",
+    "copyLink": "Kopieer link",
+    "copied": "Link gekopieerd"
+  },
   "home": {
     "title": "Home",
     "tagline": "Om niet te vergeten wie u was"

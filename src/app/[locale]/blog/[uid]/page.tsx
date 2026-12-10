@@ -6,8 +6,9 @@ import { PrismicNextImage } from "@prismicio/next";
 import { createClient, PRISMIC_LOCALE } from "@/prismicio";
 import type { Content } from "@prismicio/client";
 import { formatDate } from "@/utils/formatDate";
-import { getAlternates, SITE_URL } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, getAlternates, SITE_URL } from "@/lib/seo";
 import DetailPage from "@/components/DetailPage";
+import ShareButtons from "@/components/ShareButtons";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { richTextComponents } from "@/components/richTextComponents";
 
@@ -47,7 +48,7 @@ export async function generateMetadata({
     const title = prismic.asText(page.data.title) ?? undefined;
     const description =
       prismic.asText(page.data.body)?.slice(0, 160) ?? undefined;
-    const images = page.data.image?.url ? [{ url: page.data.image.url }] : [];
+    const images = [{ url: page.data.image?.url || DEFAULT_OG_IMAGE }];
 
     return {
       title,
@@ -179,6 +180,14 @@ export default async function BlogPostPage({
         mediaAspect={videoUrl ? "video" : "natural"}
         date={formattedDate}
         title={title}
+        actions={
+          <ShareButtons
+            url={`${SITE_URL}/blog/${uid}`}
+            title={title ?? ""}
+            event="blog_post_shared"
+            eventProperties={{ uid }}
+          />
+        }
       >
         <PrismicRichText
           field={page.data.body}
