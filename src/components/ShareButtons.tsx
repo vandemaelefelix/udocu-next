@@ -96,8 +96,8 @@ export default function ShareButtons({
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div className="flex items-center gap-2">
-        <span className={`${labelClassName} mr-2`}>{t("share")}</span>
+      {/* Negative margin lines the first icon up with the text above */}
+      <div className="-ml-2 flex items-center gap-2">
         {links.map(({ channel, label, href, icon }) => (
           <a
             key={channel}
